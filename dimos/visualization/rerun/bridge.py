@@ -178,6 +178,11 @@ class Config(ModuleConfig):
     connect_url: str = "rerun+http://127.0.0.1:9877/proxy"
     memory_limit: str = "25%"
 
+    # Entity paths (or glob patterns) whose messages should be logged with static=True.
+    # Use this for topics that carry static transforms or other time-invariant data
+    # that must persist across the entire timeline (e.g. /tf_static).
+    static_globs: list[Glob | str] = field(default_factory=list)
+
     # Blueprint factory: callable(rrb) -> Blueprint for viewer layout configuration
     # Set to None to disable default blueprint
     blueprint: BlueprintFactory | None = _default_blueprint
@@ -270,12 +275,17 @@ class RerunBridgeModule(Module[Config]):
         if not rerun_data:
             return
 
+        # Check whether this entity path should be logged as static (time-invariant)
+        is_static = any(
+            pattern_matches(glob, entity_path) for glob in self.config.static_globs
+        )
+
         # TFMessage for example returns list of (entity_path, archetype) tuples
         if is_rerun_multi(rerun_data):
             for path, archetype in rerun_data:
-                rr.log(path, archetype)
+                rr.log(path, archetype, static=is_static)
         else:
-            rr.log(entity_path, cast("Archetype", rerun_data))
+            rr.log(entity_path, cast("Archetype", rerun_data), static=is_static)
 
     @rpc
     def start(self) -> None:

@@ -307,7 +307,6 @@ if __name__ == "__main__":
 ## Develop on DimOS
 
 ```sh
-export GIT_LFS_SKIP_SMUDGE=1
 git clone -b dev https://github.com/dimensionalOS/dimos.git
 cd dimos
 
