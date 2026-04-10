@@ -302,6 +302,33 @@ if __name__ == "__main__":
 
 <img src="assets/readme/dimos_demo.gif" alt="DimOS Demo" width="100%">
 
+# What's New
+
+## RealSense Depth Camera Integration (Go2)
+
+Added full pipeline support for attaching an Intel RealSense depth camera to the Unitree Go2 via ROS 2, bridging RGB, depth, and camera-info streams into the DimOS module system.
+
+**New files:**
+- `dimos/robot/unitree/go2/realsense_ros2_bridge.py` — Module that subscribes to ROS 2 compressed image topics and publishes `color_image`, `depth_image`, `camera_info`, `depth_camera_info`, and optional `pointcloud` streams.
+- `dimos/protocol/pubsub/shmpubsub.py` — Shared-memory pub/sub backend for high-throughput image transport.
+
+**Demo scripts (no blueprint registration required):**
+- `dimos/robot/unitree/go2/demo_realsense_tcp_bridge_only.py` — Run the bridge in isolation.
+- `dimos/robot/unitree/go2/demo_realsense_tcp_sender.py` — TCP sender for forwarding streams to a remote host.
+- `dimos/robot/unitree/go2/demo_ros2_to_realsense_tcp_forwarder.py` — ROS 2 → TCP forwarder.
+- `dimos/robot/unitree/go2/demo_test_realsense_tcp_e2e.py` — End-to-end connectivity test.
+
+**Fixed ROS 2 topics (Phase 1):**
+| Stream | ROS 2 Topic |
+|--------|-------------|
+| RGB | `/camera/camera/color/image_raw_compressed` |
+| Depth | `/camera/camera/aligned_depth_to_color/image_raw_compressed` |
+| CameraInfo | `/camera/camera/aligned_depth_to_color/camera_info` |
+
+> Design notes and acceptance criteria: [`go2plus.md`](go2plus.md)
+
+---
+
 # Development
 
 ## Develop on DimOS
